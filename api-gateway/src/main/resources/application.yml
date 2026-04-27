@@ -1,0 +1,54 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: customer-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/customer/**, /address/**
+          filters:
+            - StripPrefix=0
+
+        - id: wallet-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/wallet/**, /beneficiary/**, /bill/**
+          filters:
+            - StripPrefix=0
+
+        - id: bank-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/bankaccount/**
+          filters:
+            - StripPrefix=0
+
+        - id: transaction-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/transaction/**
+          filters:
+            - StripPrefix=0
+
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,routes
